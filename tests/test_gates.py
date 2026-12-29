@@ -144,6 +144,7 @@ class AssetGate(Gates):
         self.assertEqual(code, 0, out)
         self.assertIn("  PASS  assets", out)
         self.assertIn("3 imported files load", out)
+        self.assertIn("checked 1 uid:// references", out)
         self.assertIn("the project's own rule ran (2 flags)", out)
         self.assertEqual(self.fails(out), [])
 
@@ -152,6 +153,7 @@ class AssetGate(Gates):
         self.assertEqual(code, 1, out)
         self.assertEqual(sorted(self.fails(out)), sorted([
             "res://main.gd names res://Assets/icon.svg, which is not on disk with that case",
+            "res://main.gd names uid://cberon1hq5, which is not registered",
             "res://logs holds output (screenshots, exports) and has no .gdignore: Godot imports all of it",
             "res://ProjectSettings is a Unity folder Godot would import and export; move it out",
             "res://assets/icon.svg.meta is a Unity .meta file",
@@ -165,6 +167,24 @@ class AssetGate(Gates):
             "the project's own rule: res://assets holds no title card",
             "assets",
         ]), out)
+
+    def test_an_unregistered_uid_alone_fails_once(self):
+        path = os.path.join(self.proj["clean"], "main.gd")
+        with open(path, encoding="utf-8") as f:
+            before = f.read()
+        try:
+            with open(path, "a", encoding="utf-8") as f:
+                f.write('\nconst MISSING_UID := "uid://cberon1hq5"\n')
+                f.write('const SAME_MISSING_UID := "uid://cberon1hq5"\n')
+            code, out = self.godot("clean", "check_assets.gd")
+            self.assertEqual(code, 1, out)
+            self.assertEqual(self.fails(out), [
+                "res://main.gd names uid://cberon1hq5, which is not registered",
+                "assets",
+            ], out)
+        finally:
+            with open(path, "w", encoding="utf-8", newline="\n") as f:
+                f.write(before)
 
     def test_help_runs_nothing(self):
         code, out = self.godot("faulty", "check_assets.gd", "--help")

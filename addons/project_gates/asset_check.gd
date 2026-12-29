@@ -13,7 +13,7 @@ extends RefCounted
 ##   1. every res:// path written in the code, the scenes, project.godot and export_presets.cfg
 ##      exists with exactly that case (each path component compared against the folder's
 ##      listing). A prefix the code joins an id onto ("res://.../icon_%s.svg" stops at the %) is
-##      checked as its folder.
+##      checked as its folder. A literal uid:// reference must be registered by the project import.
 ##   2. no Unity leftovers (Library/, ProjectSettings/, a capitalised Assets/ ...) and no .meta
 ##      files where Godot would import and export them (a folder holding .gdignore is never
 ##      imported, so it is no leftover); and output folders (logs/, builds/) that exist carry a
@@ -107,7 +107,9 @@ func check_paths() -> void:
 		if FileAccess.file_exists(f):
 			files.append(f)
 	var re := RegEx.create_from_string("\"(res://[^\"%*]*)")
+	var uid_re := RegEx.create_from_string("\"(uid://[a-z0-9]+)\"")
 	var seen := {}
+	var seen_uids := {}
 	for f in files:
 		var text := FileAccess.get_file_as_string(f)
 		for m in re.search_all(text):
@@ -121,8 +123,17 @@ func check_paths() -> void:
 				continue
 			if not exists_exact(p):
 				fail("%s names %s, which is not on disk with that case" % [f, p])
+		for m in uid_re.search_all(text):
+			var uid := m.get_string(1)
+			if seen_uids.has(uid):
+				continue
+			seen_uids[uid] = true
+			if not ResourceUID.has_id(ResourceUID.text_to_id(uid)):
+				fail("%s names %s, which is not registered" % [f, uid])
 	counts["paths"] = seen.size()
+	counts["uids"] = seen_uids.size()
 	print("  checked %d res:// paths in %d files" % [seen.size(), files.size()])
+	print("  checked %d uid:// references" % seen_uids.size())
 
 
 ## This add-on's own folder (res://addons/project_gates): its res:// strings are examples and

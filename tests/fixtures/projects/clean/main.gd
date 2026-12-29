@@ -3,6 +3,7 @@ extends Node
 ## exported pack.
 
 const ICON := "res://assets/icon.svg"
+const RESET_SCRIPT_UID := "uid://cberon1hq4"
 const LEVELS := "res://data/levels.json"
 const FLAGS := "res://assets/flags"
 ## Not a resource Godot imports: the presets' include_filter carries it into the pack.

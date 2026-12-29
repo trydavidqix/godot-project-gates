@@ -62,6 +62,9 @@ imports every screenshot and build in it and exports them with the game:
   FAIL  res://logs holds output (screenshots, exports) and has no .gdignore: Godot imports all of it
 ```
 
+It also checks double-quoted `uid://` references against Godot's UID registry after the project import.
+An unknown UID is reported with the file that names it.
+
 It also reports these:
 
 ```
@@ -270,7 +273,7 @@ the project root if the first is not there.
 |---|---|---|
 | `scripts.dirs` | `["res://"]` | Folders whose scripts must compile, searched recursively. |
 | `scripts.skip` | `[]` | Path prefixes left out of the compile check. |
-| `assets.sources` | `["res://"]` | Folders whose `.gd`, `.tscn` and `.tres` files are scanned for `res://` paths. |
+| `assets.sources` | `["res://"]` | Folders whose `.gd`, `.tscn` and `.tres` files are scanned for `res://` paths and literal `uid://` references. |
 | `assets.root_files` | `project.godot`, `export_presets.cfg` | Single files scanned as well. |
 | `assets.output_dirs` | `logs`, `Logs`, `builds` | Root folders that must carry a `.gdignore` if they exist. |
 | `assets.unity_dirs` | `Library`, `ProjectSettings`, `UserSettings`, `Packages`, `Temp`, `obj` | Root folders reported as leftovers. Set it to `[]` if your project was never a Unity project, or uses a capitalised `Assets/` on purpose. |
@@ -308,7 +311,8 @@ and `check_export.py` exits 0, 1 or 2. The export check ends with `export-check:
 
 - **The path scans read text.** They see `res://` strings written out in a file. A path glued
   together at run time from pieces is not seen, except for the forms listed under the export
-  check. References by `uid://` are not checked.
+  check. The asset check also checks double-quoted `uid://` references against the imported project's
+  UID registry; the export check still does not resolve them inside a pack.
 - **The compile check is Godot's own compiler.** Something Godot only warns about passes, unless
   your project settings turn that warning into an error. A script that is running cannot be
   reloaded, so the gate's own scripts are skipped.

@@ -12,7 +12,7 @@ func _init() -> void:
 
 func _run() -> void:
 	if OS.get_cmdline_user_args().has("--help"):
-		print("check_assets: res:// paths exist with that case, no Unity leftovers, imports load. Settings: project_gates.json assets.")
+		print("check_assets: res:// paths exist with that case, uid:// references are registered, no Unity leftovers, imports load. Settings: project_gates.json assets.")
 		quit(0)
 		return
 	var c := GateAssetCheck.new()
